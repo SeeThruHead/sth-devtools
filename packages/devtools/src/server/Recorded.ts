@@ -24,9 +24,6 @@ export const limits = { framesPerSession: 5000, traces: 500, spansPerTrace: 500 
 
 export const empty: Recorded = { sessions: HashMap.empty(), traces: HashMap.empty(), traceOrder: [], revision: 0 }
 
-const appOf = (frames: ReadonlyArray<Frame.Frame>, fallback: AppName): AppName =>
-  Option.getOrElse(Arr.head(Arr.getSomes(frames.map(Frame.appOf))), () => fallback)
-
 const keepNewest = <A>(items: ReadonlyArray<A>, most: number): ReadonlyArray<A> => items.slice(-most)
 
 const sessionFrom =
@@ -35,7 +32,7 @@ const sessionFrom =
     Option.match(existing, {
       onNone: () => ({
         id: Frame.sessionOf(Arr.headNonEmpty(frames)),
-        app: appOf(frames, app),
+        app,
         kind: "live",
         page: Option.some(page),
         frames: keepNewest(frames, limits.framesPerSession)

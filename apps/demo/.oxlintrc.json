@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "extends": ["./node_modules/@sth/lint/oxlintrc.preset.json"],
+  "options": { "typeAware": true },
+  "plugins": ["typescript", "unicorn", "oxc", "import"],
+  "categories": { "correctness": "error", "suspicious": "error" },
+  "ignorePatterns": ["dist/**", "test-results/**", "playwright-report/**"],
+  "rules": {
+    "no-underscore-dangle": ["error", { "allow": ["_tag"] }],
+    "import/no-cycle": "error",
+    "sth/run-at-entry-only": ["error", { "entries": ["src/server/main.ts", "src/client/main.ts"] }],
+    "sth/transports-from-contract": ["error", { "owners": ["src/shared/contract.ts", "src/server/Notebook.ts"] }]
+  }
+}

@@ -1,6 +1,6 @@
 import { Match, Option, Predicate, Schema } from "effect"
 import * as MessageLog from "effect/ui/MessageLog"
-import { AppName, ComponentName, InstanceNumber, InstancePath, Seq, SessionId, SpanId, TraceId } from "./Ids.ts"
+import { ComponentName, InstanceNumber, InstancePath, Seq, SessionId, SpanId, TraceId } from "./Ids.ts"
 
 export type Frame = MessageLog.WireEntry
 
@@ -58,8 +58,3 @@ export const placeOf = (frame: Frame): Option.Option<Place> =>
 export const seqOf = (frame: Frame): Seq => Seq.make(frame.seq)
 
 export const sessionOf = (frame: Frame): SessionId => SessionId.make(frame.session)
-
-export const appOf: (frame: Frame) => Option.Option<AppName> = Match.type<Frame>().pipe(
-  Match.tag("SessionStarted", (started) => Option.some(AppName.make(started.app))),
-  Match.orElse(() => Option.none())
-)

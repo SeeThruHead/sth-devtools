@@ -1,0 +1,32 @@
+{
+  "name": "demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "effect-tsgo tsrs -p tsconfig.json",
+    "lint": "effect-tsgo --tsrs-lint oxlint",
+    "lint:fix": "effect-tsgo --tsrs-lint oxlint --fix",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "build": "vite build",
+    "start": "bun src/server/main.ts",
+    "check": "bun run typecheck && bun run lint && bun run format:check",
+    "e2e": "bun run build && bun run --cwd ../../packages/devtools build:panel && playwright test",
+    "browsers": "playwright install chromium"
+  },
+  "dependencies": {
+    "@effect/platform-bun": "4.2.1",
+    "effect": "4.2.1",
+    "sth-devtools": "workspace:*"
+  },
+  "devDependencies": {
+    "@effect/tsgo": "0.67.7",
+    "@playwright/test": "1.64.1",
+    "@sth/lint": "0.6.1",
+    "@types/bun": "1.4.3",
+    "oxfmt": "0.73.0",
+    "oxlint": "1.91.0",
+    "typescript": "7.0.2",
+    "vite": "8.3.4"
+  }
+}

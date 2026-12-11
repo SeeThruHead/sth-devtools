@@ -36,7 +36,9 @@ const send = ({ roots }: Sources) =>
 
     if (Option.isNone(instance)) return Control.Sent.make({ dispatched: Control.InstanceGone.make({}) })
 
-    const dispatched = yield* Schema.decodeUnknownEffect(instance.value.message)(request.message).pipe(
+    const messageJson = Schema.make<Schema.Codec<unknown, Schema.Json>>(Schema.toCodecJson(instance.value.message).ast)
+
+    const dispatched = yield* Schema.decodeUnknownEffect(messageJson)(request.message).pipe(
       Effect.matchEffect({
         onFailure: (issue) => Effect.succeed(Control.MessageRefused.make({ problem: issue.message })),
         onSuccess: (message) => Effect.map(instance.value.dispatch(message), dispatchedOf)

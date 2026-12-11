@@ -27,7 +27,13 @@
     "sth/unknown-at-edge": [
       "error",
       {
-        "edges": ["src/page/History.ts", "src/kernel/Span.ts"]
+        "edges": ["src/page/History.ts", "src/page/Answering.ts", "src/kernel/Span.ts"]
+      }
+    ],
+    "import/no-unassigned-import": [
+      "error",
+      {
+        "allow": ["**/*.css"]
       }
     ],
     "no-underscore-dangle": [

@@ -24,7 +24,7 @@ export class UnreadableLog extends Schema.TaggedError<UnreadableLog, { readonly 
   }
 }
 
-const SessionLogJson = Schema.fromJsonString(SessionLog)
+const SessionLogJson = Schema.fromJsonString(Schema.toCodecJson(SessionLog))
 
 export const make = ({
   app,
