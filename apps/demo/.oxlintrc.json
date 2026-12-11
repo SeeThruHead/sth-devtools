@@ -8,6 +8,7 @@
   "rules": {
     "no-underscore-dangle": ["error", { "allow": ["_tag"] }],
     "import/no-cycle": "error",
+    "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
     "sth/run-at-entry-only": ["error", { "entries": ["src/server/main.ts", "src/client/main.ts"] }],
     "sth/transports-from-contract": ["error", { "owners": ["src/shared/contract.ts", "src/server/Notebook.ts"] }]
   }
