@@ -13,8 +13,8 @@ export default defineConfig({
     coverage: {
       enabled: true,
       provider: "istanbul",
-      include: ["src/**"],
-      exclude: ["**/*.test.ts", "**/*.testing.ts", "src/cli/main.ts", "src/panel/main.ts"],
+      include: ["src/**/*.ts"],
+      exclude: ["**/*.test.ts", "**/*.d.ts", "src/test/**", "src/cli/main.ts", "src/panel/main.ts"],
       reporter: ["text"],
       thresholds: everything
     }

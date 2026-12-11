@@ -19,7 +19,7 @@ describe("ComponentMap", () => {
         component: "NotesPage",
         instances: 1,
         messages: ["Added", "Submitted"],
-        commands: ["demo/AddNote"],
+        commands: ["demo/AddNote", "demo/Welcome"],
         subscriptions: [],
         queries: ["notes"],
         mounts: [],

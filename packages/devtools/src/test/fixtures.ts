@@ -22,7 +22,7 @@ export const wires = Schema.decodeUnknownSync(Frame.Frames)([
     ...notes(1),
     props: {},
     model: { draft: "", status: "" },
-    commands: [],
+    commands: [{ _tag: "Effect", name: "demo/Welcome", group: null, args: {} }],
     events: [],
     adopted: false
   },
@@ -118,7 +118,8 @@ export const wires = Schema.decodeUnknownSync(Frame.Frames)([
 
 export const frames = Frame.onlyFrames(wires)
 
-export const entry = (seq: number): Frame.Frame => Option.getOrThrow(Arr.findFirst(frames, (frame) => frame.seq === seq))
+export const entry = (seq: number): Frame.Frame =>
+  Option.getOrThrow(Arr.findFirst(frames, (frame) => frame.seq === seq))
 
 export const span = (fields: Partial<Span> & Pick<Span, "spanId" | "name" | "startMs">): Span => ({
   traceId: TraceId.make("trace-1"),

@@ -18,14 +18,14 @@ export const layer = ({ url, app }: { readonly url: string; readonly app: string
         const spans = recorder.drain()
 
         return spans.length === 0 ? Effect.void : connection.report({ page, app: AppName.make(app), frames: [], spans })
-      })
-
-      yield* flush.pipe(
+      }).pipe(
+        Effect.timeout(flushEvery),
         quietly,
-        Effect.catchCause((cause) => Effect.logDebug("sth-devtools: could not report spans", cause)),
-        Effect.repeat(Schedule.spaced(flushEvery)),
-        Effect.forkScoped
+        Effect.catchCause((cause) => Effect.logDebug("sth-devtools: could not report spans", cause))
       )
+
+      yield* Effect.addFinalizer(() => flush)
+      yield* flush.pipe(Effect.repeat(Schedule.spaced(flushEvery)), Effect.forkScoped)
 
       return recorder.tracer(inner)
     })
