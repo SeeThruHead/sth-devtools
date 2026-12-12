@@ -26,11 +26,9 @@ export const selectedRow = (model: Model, rows: ReadonlyArray<Row>): Option.Opti
 export const onRun = (model: Model, rows: ReadonlyArray<Row>) => {
   if (model.detail !== "trace") return undefined
 
-  const row = Option.getOrUndefined(selectedRow(model, rows))
+  const run = Option.getOrUndefined(Option.flatMapNullishOr(selectedRow(model, rows), (row) => row.run))
 
-  if (row?.traceId === undefined) return undefined
-
-  return row.spanId === undefined ? undefined : { traceId: row.traceId, spanId: row.spanId, revision: model.revision }
+  return run === undefined ? undefined : { ...run, revision: model.revision }
 }
 
 export const firstLive = (model: Model, sessions: ReadonlyArray<SessionSummary>): Option.Option<SessionId> =>

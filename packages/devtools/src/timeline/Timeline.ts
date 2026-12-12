@@ -1,6 +1,6 @@
 import { Option, Schema } from "effect"
 import * as Frame from "../kernel/Frame.ts"
-import { ComponentName, InstanceNumber, InstancePath, Seq, SessionId, SpanId, TraceId } from "../kernel/Ids.ts"
+import { ComponentName, InstanceNumber, InstancePath, Seq, SessionId } from "../kernel/Ids.ts"
 
 export const Row = Schema.Struct({
   seq: Seq,
@@ -11,8 +11,7 @@ export const Row = Schema.Struct({
   path: Schema.optionalKey(InstancePath),
   component: Schema.optionalKey(ComponentName),
   instance: Schema.optionalKey(InstanceNumber),
-  traceId: Schema.optionalKey(TraceId),
-  spanId: Schema.optionalKey(SpanId),
+  run: Schema.optionalKey(Frame.Run),
   causedBy: Schema.optionalKey(Seq)
 })
 
@@ -25,7 +24,7 @@ export const rowOf = (frame: Frame.Frame): Row => ({
   tag: frame._tag,
   label: Frame.label(frame),
   ...Option.getOrElse(Frame.placeOf(frame), () => ({})),
-  ...Option.getOrElse(Frame.runOf(frame), () => ({})),
+  ...Option.match(Frame.runOf(frame), { onNone: () => ({}), onSome: (run) => ({ run }) }),
   ...(frame.causedBy === undefined ? {} : { causedBy: Seq.make(frame.causedBy) })
 })
 

@@ -31,10 +31,7 @@ export const PanelPage = Html.component({
       query: SessionsQuery,
       args: ({ model }) => ({ revision: model.revision }),
       onChange: (result) =>
-        Option.match(AsyncResult.value(result), {
-          onNone: () => undefined,
-          onSome: (sessions) => PanelMessage.Listed({ sessions })
-        })
+        Option.getOrUndefined(Option.map(AsyncResult.value(result), (sessions) => PanelMessage.Listed({ sessions })))
     },
     timeline: { query: TimelineQuery, args: ({ model }) => Shown.onSession(model) },
     state: { query: StateQuery, args: ({ model }) => Shown.onEntry(model, "state") },
@@ -90,7 +87,7 @@ export const PanelPage = Html.component({
         ),
         Match.when("changes", () => Loaded(h, { result: h.queries.changes, render: (changes) => Changes(h, changes) })),
         Match.orElse(() =>
-          row.traceId === undefined
+          row.run === undefined
             ? Note(h, "This entry is not part of a Command run, so it has no trace.")
             : Loaded(h, { result: h.queries.trace, render: (waterfall) => TraceView(h, waterfall) })
         )

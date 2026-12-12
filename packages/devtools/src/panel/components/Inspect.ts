@@ -1,4 +1,4 @@
-import { Option } from "effect"
+import { Cause } from "effect"
 import { AsyncResult } from "effect/reactivity"
 import type { View } from "effect/ui"
 import type { Html } from "effect/ui/html"
@@ -7,6 +7,11 @@ import type { Unavailable } from "../app/Unavailable.ts"
 import { Json } from "./Json.ts"
 
 export const Note = <M>(h: Html.H<M>, words: string) => h.p.class("note soft").children(words)
+
+const wordsOf = (cause: Cause.Cause<Unavailable>): string =>
+  Cause.prettyErrors(cause)
+    .map((error) => error.message)
+    .join(" ")
 
 export const Instances = <M>(h: Html.H<M>, instances: ReadonlyArray<Instance>) =>
   h.div.class("instances").children(
@@ -54,13 +59,6 @@ export const Loaded = <M, A>(
 ): View.Input<M> =>
   AsyncResult.match(result, {
     onInitial: () => Note(h, "Loading."),
-    onFailure: (failure) =>
-      Note(
-        h,
-        Option.match(AsyncResult.error(failure), {
-          onNone: () => "This could not be read.",
-          onSome: (error) => error.words
-        })
-      ),
+    onFailure: (failure) => Note(h, wordsOf(failure.cause)),
     onSuccess: ({ value }) => render(value)
   })

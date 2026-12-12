@@ -4,7 +4,9 @@ import { ComponentName, InstanceNumber, InstancePath, Seq, SessionId, SpanId, Tr
 
 export type Frame = MessageLog.WireEntry
 
-export type Run = { readonly traceId: TraceId; readonly spanId: SpanId }
+export const Run = Schema.Struct({ traceId: TraceId, spanId: SpanId })
+
+export type Run = typeof Run.Type
 
 export const Frames = Schema.Array(MessageLog.Wire)
 

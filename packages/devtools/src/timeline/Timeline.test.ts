@@ -19,8 +19,7 @@ describe("Timeline", () => {
       path: "/NotesPage",
       component: "NotesPage",
       instance: 1,
-      traceId: "trace-1",
-      spanId: "run-1"
+      run: { traceId: "trace-1", spanId: "run-1" }
     })
     expect(rows.find((row) => row.seq === 12)?.causedBy).toBe(3)
     expect(rows.find((row) => row.seq === 1)).toEqual({

@@ -19,7 +19,7 @@ export const Rows = <M>(
               "aria-current": row.seq === props.selected ? "true" : undefined,
               "aria-label": `Entry ${row.seq}: ${row.label}`
             })
-            .class("row", row.traceId === undefined ? undefined : "has-run")
+            .class("row", row.run === undefined ? undefined : "has-run")
             .on("click", props.onSelect(row.seq))
             .children(
               h.span.class("seq").children(String(row.seq)),

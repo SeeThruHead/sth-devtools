@@ -1,3 +1,4 @@
+import { Array as Arr, Option } from "effect"
 import type { View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { ComponentName } from "../../kernel/Ids.ts"
@@ -52,13 +53,13 @@ const Tree = <M>(
     readonly seen: ReadonlySet<string>
   }
 ): View.Input<M> =>
-  h.ul.class("tree").children(
-    ...names.flatMap((name) => {
-      const node = byName.get(name)
-
-      return node === undefined ? [] : [Card(h, { node, byName, seen })]
-    })
-  )
+  h.ul
+    .class("tree")
+    .children(
+      ...Arr.getSomes(names.map((name) => Option.fromNullishOr(byName.get(name)))).map((node) =>
+        Card(h, { node, byName, seen })
+      )
+    )
 
 export const ComponentMap = <M>(h: Html.H<M>, nodes: ReadonlyArray<Node>) => {
   const children = new Set(nodes.flatMap((node) => node.children))
