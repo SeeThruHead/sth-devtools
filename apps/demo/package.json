@@ -12,7 +12,8 @@
     "start": "bun src/server/main.ts",
     "check": "bun run typecheck && bun run lint && bun run format:check",
     "e2e": "bun run build && bun run --cwd ../../packages/devtools build:panel && playwright test",
-    "browsers": "playwright install chromium"
+    "browsers": "playwright install chromium",
+    "screenshots": "bun run build && bun run --cwd ../../packages/devtools build:panel && playwright test --config playwright.screenshots.config.ts"
   },
   "dependencies": {
     "@effect/platform-bun": "4.2.1",

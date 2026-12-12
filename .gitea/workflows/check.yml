@@ -1,0 +1,38 @@
+name: check
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+  pull_request:
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: sthdev
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        run: bun install --frozen-lockfile
+      - name: Install Chromium for the journeys
+        run: bun run --cwd apps/demo browsers
+      - name: Typecheck, lint, format and unit tests with full coverage
+        run: heavy bun run check
+      - name: Journeys against the built demo with the devtools server
+        run: heavy bun run e2e
+      - name: Keep the Playwright traces of a failed journey
+        if: failure()
+        env:
+          EVIDENCE: /var/lib/ci-runner/evidence/sth-devtools/${{ github.run_number }}-${{ github.run_attempt || 1 }}
+        run: |
+          mkdir -p "$EVIDENCE"
+          cp -r apps/demo/test-results "$EVIDENCE/" 2>/dev/null || true
+          chmod -R a+rX "$EVIDENCE"

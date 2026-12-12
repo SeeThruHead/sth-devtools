@@ -16,6 +16,7 @@
     "format:check": "oxfmt --check",
     "test": "bun --bun vitest run",
     "build:panel": "vite build",
+    "serve": "vite build && bun src/cli/main.ts serve",
     "check": "bun run typecheck && bun run lint && bun run format:check && bun run test",
     "lint:fix": "effect-tsgo --tsrs-lint oxlint --fix"
   },

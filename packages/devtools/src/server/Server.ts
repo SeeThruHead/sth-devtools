@@ -12,7 +12,7 @@ export const name = "sth-devtools"
 
 export const version = "0.1.0"
 
-export type Settings = { readonly port: number; readonly panelRoot: string }
+export type Settings = { readonly host: string; readonly port: number; readonly panelRoot: string }
 
 const health = HttpRouter.add("GET", "/healthz", HttpServerResponse.text("ok"))
 
@@ -43,5 +43,7 @@ export const routes = (settings: Pick<Settings, "panelRoot">) =>
 export const layer = (settings: Settings) =>
   HttpRouter.serve(routes(settings), { disableLogger: true }).pipe(
     Layer.provide(BunServices.layer),
-    Layer.provideMerge(BunHttpServer.layer({ port: settings.port, gracefulShutdownTimeout: "1 second" }))
+    Layer.provideMerge(
+      BunHttpServer.layer({ hostname: settings.host, port: settings.port, gracefulShutdownTimeout: "1 second" })
+    )
   )

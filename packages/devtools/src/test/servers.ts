@@ -7,7 +7,7 @@ import * as Server from "../server/Server.ts"
 const panelRoot = join(import.meta.dirname, "../panel")
 
 export const running = Effect.gen(function* () {
-  const context = yield* Layer.build(Server.layer({ port: 0, panelRoot }))
+  const context = yield* Layer.build(Server.layer({ host: "127.0.0.1", port: 0, panelRoot }))
 
   return yield* HttpServer.addressFormattedWith(Effect.succeed).pipe(Effect.provideContext(context))
 })

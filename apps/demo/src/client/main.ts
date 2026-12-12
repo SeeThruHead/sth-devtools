@@ -8,7 +8,7 @@ import "./styles.css"
 
 const devtoolsUrl = Option.getOrElse(
   Option.fromNullishOr(new URLSearchParams(globalThis.location.search).get("devtools")),
-  () => "http://localhost:4800"
+  () => "http://127.0.0.1:4800"
 )
 
 const app = Layer.mergeAll(services, Devtools.layer({ url: devtoolsUrl, app: "notes" })).pipe(
