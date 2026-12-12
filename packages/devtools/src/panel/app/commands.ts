@@ -26,6 +26,7 @@ export class TimeTravel extends Command.Service<TimeTravel>()("sth-devtools/pane
                 Travelled: () => PanelMessage.Travelled({ at: seq }),
                 Resumed: () => PanelMessage.Travelled({ at: null }),
                 RootGone: () => PanelMessage.Told({ note: "That page has unmounted its root." }),
+                Broken: ({ problem }) => PanelMessage.Told({ note: `The page could not show that entry: ${problem}` }),
                 Sent: () => PanelMessage.Told({ note: "" })
               })
           })

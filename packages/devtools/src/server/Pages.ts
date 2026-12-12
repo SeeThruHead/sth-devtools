@@ -46,25 +46,25 @@ export class Pages extends Context.Service<
         yield* Queue.offer(queue, request(id))
 
         return yield* Deferred.await(answered).pipe(
-          Effect.timeoutOrElse({
-            duration: answerWithin,
-            orElse: () => Effect.fail(new PageUnreachable({ problem: `no answer within ${answerWithin}` }))
-          }),
+          Effect.timeout(answerWithin),
+          Effect.mapError(() => new PageUnreachable({ problem: `no answer within ${answerWithin}` })),
           Effect.ensuring(Ref.update(waiting, HashMap.remove(id)))
         )
       })
 
       return Pages.of({
         connect: (page) => Stream.unwrap(Effect.map(register(page), Stream.fromQueue)),
-        isConnected: (page) => Effect.map(Ref.get(queues), HashMap.has(page)),
+        isConnected: Effect.fn("Pages.isConnected")(function* (page) {
+          return HashMap.has(yield* Ref.get(queues), page)
+        }),
+
         ask,
-        answer: (id, answer) =>
-          Effect.flatMap(Ref.get(waiting), (all) =>
-            Option.match(HashMap.get(all, id), {
-              onNone: () => Effect.void,
-              onSome: (deferred) => Effect.asVoid(Deferred.succeed(deferred, answer))
-            })
-          )
+
+        answer: Effect.fn("Pages.answer")(function* (id, answer) {
+          const asking = HashMap.get(yield* Ref.get(waiting), id)
+
+          if (Option.isSome(asking)) yield* Deferred.succeed(asking.value, answer)
+        })
       })
     })
   )

@@ -1,5 +1,5 @@
 import { Array as Arr, HashMap, Option } from "effect"
-import type { SessionKind } from "../contract.ts"
+import type { SessionKind, SessionSummary } from "../contract.ts"
 import * as Frame from "../kernel/Frame.ts"
 import { AppName } from "../kernel/Ids.ts"
 import type { PageId, SessionId, TraceId } from "../kernel/Ids.ts"
@@ -12,6 +12,24 @@ export type Session = {
   readonly page: Option.Option<PageId>
   readonly frames: ReadonlyArray<Frame.Frame>
 }
+
+export const summaryOf = ({
+  session,
+  connected
+}: {
+  readonly session: Session
+  readonly connected: boolean
+}): SessionSummary => ({
+  session: session.id,
+  app: session.app,
+  kind: session.kind,
+  connected,
+  entries: session.frames.length,
+  ...Option.match(Arr.last(session.frames), {
+    onNone: () => ({}),
+    onSome: (frame) => ({ lastSeq: Frame.seqOf(frame) })
+  })
+})
 
 export type Recorded = {
   readonly sessions: HashMap.HashMap<SessionId, Session>

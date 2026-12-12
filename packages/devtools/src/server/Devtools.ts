@@ -84,7 +84,7 @@ export class Devtools extends Context.Service<
       const recorded = yield* SubscriptionRef.make(Recorded.empty)
       const copies = yield* Ref.make(0)
 
-      const sessionFor = Effect.fn("Devtools.session")(function* (session: SessionId) {
+      const sessionFor = Effect.fn("Devtools.sessionFor")(function* (session: SessionId) {
         const all = yield* SubscriptionRef.get(recorded)
 
         return yield* Effect.fromOption(HashMap.get(all.sessions, session)).pipe(
@@ -103,17 +103,7 @@ export class Devtools extends Context.Service<
           onSome: pages.isConnected
         })
 
-        return {
-          session: session.id,
-          app: session.app,
-          kind: session.kind,
-          connected,
-          entries: session.frames.length,
-          ...Option.match(Arr.last(session.frames), {
-            onNone: () => ({}),
-            onSome: (frame) => ({ lastSeq: Frame.seqOf(frame) })
-          })
-        }
+        return Recorded.summaryOf({ session, connected })
       })
 
       const trace = Effect.fn("Devtools.trace")(function* ({
@@ -149,9 +139,15 @@ export class Devtools extends Context.Service<
         return yield* pages.ask(page, request).pipe(Effect.mapError(() => new PageGone({ session })))
       })
 
-      const copy = Effect.fn("Devtools.copy")(function* (session: Omit<Recorded.Session, "id">, named: string) {
+      const openCopy = Effect.fn("Devtools.openCopy")(function* ({
+        session,
+        label
+      }: {
+        readonly session: Omit<Recorded.Session, "id">
+        readonly label: string
+      }) {
         const number = yield* Ref.updateAndGet(copies, (last) => last + 1)
-        const id = SessionId.make(`${named} #${number}`)
+        const id = SessionId.make(`${label} #${number}`)
 
         yield* SubscriptionRef.update(recorded, (all) => Recorded.withSession(all, { ...session, id }))
 
@@ -162,13 +158,20 @@ export class Devtools extends Context.Service<
         listSessions: Effect.flatMap(SubscriptionRef.get(recorded), (all) =>
           Effect.forEach(HashMap.toValues(all.sessions), summaryOf)
         ),
-        timeline: ({ session, from, limit }) =>
-          Effect.map(framesOf(session), (frames) =>
-            Timeline.page(frames, { from: from ?? 0, limit: limit ?? defaultPage })
-          ),
-        state: ({ session, seq }) =>
-          Effect.map(framesOf(session), (frames) => State.at(frames, Option.fromNullishOr(seq))),
-        diff: ({ session, seq }) => Effect.map(framesOf(session), (frames) => State.changesAt(frames, seq)),
+        timeline: Effect.fn("Devtools.timeline")(function* ({ session, from, limit }) {
+          const frames = yield* framesOf(session)
+
+          return Timeline.page(frames, { from: from ?? 0, limit: limit ?? defaultPage })
+        }),
+
+        state: Effect.fn("Devtools.state")(function* ({ session, seq }) {
+          return State.at(yield* framesOf(session), Option.fromNullishOr(seq))
+        }),
+
+        diff: Effect.fn("Devtools.diff")(function* ({ session, seq }) {
+          return State.changesAt(yield* framesOf(session), seq)
+        }),
+
         trace,
         step: Effect.fn("Devtools.step")(function* ({ session, seq, direction }) {
           const frames = yield* framesOf(session)
@@ -187,7 +190,10 @@ export class Devtools extends Context.Service<
             ...Option.match(waterfall, { onNone: () => ({}), onSome: (laid) => ({ waterfall: laid }) })
           }
         }),
-        componentMap: ({ session }) => Effect.map(framesOf(session), ComponentMap.of),
+        componentMap: Effect.fn("Devtools.componentMap")(function* ({ session }) {
+          return ComponentMap.of(yield* framesOf(session))
+        }),
+
         entities: Effect.map(SubscriptionRef.get(recorded), (all) => Entities.of(Recorded.allSpans(all))),
         exportLog: Effect.fn("Devtools.exportLog")(function* ({ session }) {
           const found = yield* sessionFor(session)
@@ -207,37 +213,50 @@ export class Devtools extends Context.Service<
             Sent: (sent) => sent.dispatched,
             RootGone: () => Control.InstanceGone.make({}),
             Travelled: () => Control.MessageRefused.make({ problem: "the page answered a time travel request" }),
-            Resumed: () => Control.MessageRefused.make({ problem: "the page answered a time travel request" })
+            Resumed: () => Control.MessageRefused.make({ problem: "the page answered a time travel request" }),
+            Broken: ({ problem }) => Control.MessageRefused.make({ problem })
           })
         }),
-        timeTravel: ({ session, seq }) =>
-          ask(session, (id) => Control.TimeTravel.make({ id, session, ...(seq === undefined ? {} : { seq }) })),
+        timeTravel: Effect.fn("Devtools.timeTravel")(function* ({ session, seq }) {
+          return yield* ask(session, (id) =>
+            Control.TimeTravel.make({ id, session, ...(seq === undefined ? {} : { seq }) })
+          )
+        }),
+
         loadLog: Effect.fn("Devtools.loadLog")(function* ({ log }) {
           const frames = Frame.onlyFrames(log.frames)
 
           yield* SubscriptionRef.update(recorded, (all) => Recorded.withSpans(all, log.spans))
 
-          return yield* copy({ app: log.app, kind: "loaded", page: Option.none(), frames }, `${log.app} log`)
+          return yield* openCopy({
+            session: { app: log.app, kind: "loaded", page: Option.none(), frames },
+            label: `${log.app} log`
+          })
         }),
+
         branchHere: Effect.fn("Devtools.branchHere")(function* ({ session, seq }) {
           const found = yield* sessionFor(session)
+          const upToSeq = found.frames.filter((frame) => frame.seq <= seq)
 
-          return yield* copy(
-            {
-              app: found.app,
-              kind: "branch",
-              page: Option.none(),
-              frames: found.frames.filter((frame) => frame.seq <= seq)
-            },
-            `${session} at ${seq}`
+          return yield* openCopy({
+            session: { app: found.app, kind: "branch", page: Option.none(), frames: upToSeq },
+            label: `${session} at ${seq}`
+          })
+        }),
+        report: Effect.fn("Devtools.report")(function* ({ page, app, frames, spans }) {
+          const entries = Frame.onlyFrames(frames)
+
+          yield* SubscriptionRef.update(recorded, (all) =>
+            Recorded.withSpans(Recorded.withFrames(all, { page, app, frames: entries }), spans)
           )
         }),
-        report: ({ page, app, frames, spans }) =>
-          SubscriptionRef.update(recorded, (all) =>
-            Recorded.withSpans(Recorded.withFrames(all, { page, app, frames: Frame.onlyFrames(frames) }), spans)
-          ),
+
         control: ({ page }) => pages.connect(page),
-        answer: ({ id, answer }) => pages.answer(id, answer),
+
+        answer: Effect.fn("Devtools.answer")(function* ({ id, answer }) {
+          yield* pages.answer(id, answer)
+        }),
+
         changes: Stream.map(SubscriptionRef.changes(recorded), (all) => all.revision)
       })
     })

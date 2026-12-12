@@ -2,7 +2,7 @@ import { describe, expect, it } from "@effect/vitest"
 import { Effect, Schema } from "effect"
 import type { BrowserHost } from "effect/ui/html"
 import * as Control from "../control/Control.ts"
-import { InstanceNumber, SessionId } from "../kernel/Ids.ts"
+import { InstanceNumber, Seq, SessionId } from "../kernel/Ids.ts"
 import * as Answering from "./Answering.ts"
 import * as Roots from "./Roots.ts"
 
@@ -37,7 +37,27 @@ const sentTo = (root: BrowserHost.Controllable) => {
   )
 }
 
+const travelTo = (root: BrowserHost.Controllable) => {
+  const roots = Roots.make()
+
+  roots.controllables.register(root)
+
+  return Answering.answer({ roots, entries: () => [] })(
+    Control.TimeTravel.make({ id: Control.RequestId.make(2), session, seq: Seq.make(1) })
+  )
+}
+
 describe("Answering", () => {
+  it.effect("still answers when painting the earlier state dies", () =>
+    Effect.gen(function* () {
+      const crashing = { ...frozenRoot({ _tag: "Ignored", reason: "frozen" }), pause: () => Effect.die("no paint") }
+      const answered = yield* travelTo(crashing)
+
+      expect(answered._tag).toBe("Broken")
+      expect(answered).toMatchObject({ problem: expect.stringContaining("no paint") })
+    })
+  )
+
   it.effect("passes on why the page ignored a message", () =>
     Effect.gen(function* () {
       expect(yield* sentTo(frozenRoot({ _tag: "Ignored", reason: "frozen" }))).toEqual(

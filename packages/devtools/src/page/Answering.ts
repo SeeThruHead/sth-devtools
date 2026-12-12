@@ -1,4 +1,4 @@
-import { Effect, Match, Option, Schema } from "effect"
+import { Cause, Effect, Match, Option, Schema } from "effect"
 import type { BrowserHost } from "effect/ui/html"
 import type * as MessageLog from "effect/ui/MessageLog"
 import * as Control from "../control/Control.ts"
@@ -48,5 +48,7 @@ const send = ({ roots }: Sources) =>
     return Control.Sent.make({ dispatched })
   })
 
+const brokenBy = (cause: Cause.Cause<never>) => Effect.succeed(Control.Broken.make({ problem: Cause.pretty(cause) }))
+
 export const answer = (sources: Sources) => (request: Control.Request) =>
-  Match.valueTags(request, { TimeTravel: travel(sources), Dispatch: send(sources) })
+  Match.valueTags(request, { TimeTravel: travel(sources), Dispatch: send(sources) }).pipe(Effect.catchCause(brokenBy))

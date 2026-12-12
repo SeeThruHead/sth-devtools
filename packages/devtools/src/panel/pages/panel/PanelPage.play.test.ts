@@ -25,7 +25,8 @@ const answered = Control.Travelled.make({ painted: { fellBack: [], skipped: [] }
 
 const travelAnswers: Record<number, Control.Answer> = {
   3: Control.RootGone.make({}),
-  4: Control.Sent.make({ dispatched: Control.InstanceGone.make({}) })
+  4: Control.Sent.make({ dispatched: Control.InstanceGone.make({}) }),
+  5: Control.Broken.make({ problem: "the paint threw" })
 }
 
 const travelledTo = (seq: number): Control.Answer => travelAnswers[seq] ?? answered
@@ -201,6 +202,8 @@ describe("PanelPage", () => {
 
         yield* play.click(button("Earlier entry"))
         yield* play.expect(HtmlLocator.role("heading", { name: "#5 demo/AddNote ended" })).toExist()
+        yield* play.click(button("Show the page here"))
+        yield* play.expect(HtmlLocator.role("status")).toHaveText("The page could not show that entry: the paint threw")
         yield* play.click(button("Entry 3: Submitted"))
         yield* play.expect(Locator.text("This entry is not part of a Command run, so it has no trace.")).toExist()
 

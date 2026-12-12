@@ -50,6 +50,8 @@ export const Sent = Schema.TaggedStruct("Sent", { dispatched: Dispatched })
 
 export const RootGone = Schema.TaggedStruct("RootGone", {})
 
-export const Answer = Schema.Union([Travelled, Resumed, Sent, RootGone])
+export const Broken = Schema.TaggedStruct("Broken", { problem: Schema.String })
+
+export const Answer = Schema.Union([Travelled, Resumed, Sent, RootGone, Broken])
 
 export type Answer = typeof Answer.Type

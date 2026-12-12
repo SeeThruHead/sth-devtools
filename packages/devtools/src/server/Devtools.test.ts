@@ -201,6 +201,16 @@ describe("Devtools", () => {
     }).pipe(Effect.provide(services))
   )
 
+  it.effect("refuses a message the page broke on, saying what broke", () =>
+    Effect.gen(function* () {
+      const devtools = yield* reported
+
+      yield* pageAnswering(() => Control.Broken.make({ problem: "update threw" }))
+
+      expect(yield* devtools.dispatch(typed)).toEqual(Control.MessageRefused.make({ problem: "update threw" }))
+    }).pipe(Effect.provide(services))
+  )
+
   it.effect("refuses a message when the page sends back a resume", () =>
     Effect.gen(function* () {
       const devtools = yield* reported
