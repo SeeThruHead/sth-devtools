@@ -46,7 +46,7 @@ export class PageGone extends Schema.TaggedError<PageGone, { readonly brand: uni
   session: SessionId
 }) {
   override get message() {
-    return `The page that recorded session ${this.session} is not connected (closed, reloaded or a loaded log). Open the app again and use its new session.`
+    return `The page that recorded session ${this.session} is not connected or did not answer in time. It may be closed, reloaded or stuck, or this is a loaded log. Open the app again and use its new session.`
   }
 }
 

@@ -268,7 +268,7 @@ describe("PanelPage", () => {
         yield* play.click(button("Trace"))
         yield* play.expect(Locator.text("No spans of trace trace-1 were recorded.")).toExist()
         yield* play.click(button("Show the page here"))
-        yield* play.expect(HtmlLocator.role("status")).toHaveText(/is not connected/)
+        yield* play.expect(HtmlLocator.role("status")).toHaveText(/is not connected or did not answer in time/)
 
         yield* play.click(button("Load log"))
         yield* TestFiles.dismiss
