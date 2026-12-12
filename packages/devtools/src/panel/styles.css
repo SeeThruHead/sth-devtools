@@ -171,8 +171,18 @@ select:focus-visible {
 }
 
 .row.has-run .label::after {
-  content: " ⏱";
+  content: "trace";
+  margin-left: 8px;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 0.8em;
   color: var(--soft);
+}
+
+.row[aria-current="true"] .label::after {
+  color: inherit;
+  border-color: currentColor;
 }
 
 .seq {

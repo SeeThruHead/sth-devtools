@@ -1,18 +1,10 @@
 import { describe, expect, it } from "@effect/vitest"
-import { SpanId } from "../kernel/Ids.ts"
+import { SpanId, TraceId } from "../kernel/Ids.ts"
 import { runSpans, span } from "../test/fixtures.ts"
 import * as Entities from "./Entities.ts"
 
 describe("Entities", () => {
   it("groups the cluster's spans by entity type and id, each call in order", () => {
-    const another = span({
-      spanId: SpanId.make("w2"),
-      name: "Notebook.Add",
-      startMs: 50,
-      outcome: "running",
-      attributes: { [Entities.entityTypeKey]: "Notebook" }
-    })
-
     const work = span({
       spanId: SpanId.make("w3"),
       name: "Notebook.List",
@@ -21,7 +13,16 @@ describe("Entities", () => {
       attributes: { [Entities.entityTypeKey]: "Notebook", [Entities.entityIdKey]: "inbox" }
     })
 
-    expect(Entities.of([...runSpans, another, work])).toEqual([
+    const unnamedCall = span({
+      spanId: SpanId.make("w2"),
+      traceId: TraceId.make("trace-2"),
+      name: "Notebook.Add",
+      startMs: 50,
+      outcome: "running",
+      attributes: { [Entities.entityTypeKey]: "Notebook" }
+    })
+
+    expect(Entities.of([...runSpans, unnamedCall, work])).toEqual([
       {
         type: "Notebook",
         id: "inbox",
@@ -33,8 +34,22 @@ describe("Entities", () => {
       {
         type: "Notebook",
         id: "unknown",
-        calls: [{ name: "Notebook.Add", traceId: "trace-1", startMs: 50, outcome: "running" }]
+        calls: [{ name: "Notebook.Add", traceId: "trace-2", startMs: 50, outcome: "running" }]
       }
     ])
+  })
+
+  it("leaves out the client's copy of a call when the same trace has the entity's own span with an id", () => {
+    const clientCopy = span({
+      spanId: SpanId.make("w4"),
+      name: "Notebook.write",
+      startMs: 118,
+      endMs: 141,
+      attributes: { [Entities.entityTypeKey]: "Notebook" }
+    })
+
+    expect(
+      Entities.of([...runSpans, clientCopy]).map(({ type, id, calls }) => ({ type, id, calls: calls.length }))
+    ).toEqual([{ type: "Notebook", id: "inbox", calls: 1 }])
   })
 })
