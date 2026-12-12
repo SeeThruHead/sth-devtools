@@ -20,6 +20,8 @@ const reconnectEvery = "1 second"
 
 const reportWithin = "5 seconds"
 
+const defaultHistory = 2000
+
 const newPageId = Effect.gen(function* () {
   const now = yield* Clock.currentTimeMillis
   const salt = yield* Random.nextIntBetween(0, 2 ** 31)
@@ -36,7 +38,7 @@ export const layer = (options: Options) =>
       const app = AppName.make(options.app)
       const recorder = SpanRecorder.make("page")
       const roots = Roots.make()
-      const memory = MessageLog.makeMemory({ size: options.history ?? 2000 })
+      const memory = MessageLog.makeMemory({ size: options.history ?? defaultHistory })
 
       const report = (frames: ReadonlyArray<MessageLog.WireEntry>, spans: ReadonlyArray<Span>) =>
         connection
