@@ -21,7 +21,7 @@ export const layer = ({ url, app }: { readonly url: string; readonly app: string
       }).pipe(
         Effect.timeout(flushEvery),
         quietly,
-        Effect.catchCause((cause) => Effect.logDebug("sth-devtools: could not report spans", cause))
+        Effect.ignoreCause({ log: "Debug", message: "sth-devtools: could not report spans" })
       )
 
       yield* Effect.addFinalizer(() => flush)

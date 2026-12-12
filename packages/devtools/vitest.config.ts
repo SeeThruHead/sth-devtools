@@ -8,7 +8,15 @@ export default defineConfig({
     maxWorkers: 8,
     projects: [
       { extends: true, test: { name: "logic", include: ["src/**/*.test.ts"], exclude: ["src/**/*.page.test.ts"] } },
-      { extends: true, test: { name: "page", include: ["src/**/*.page.test.ts"], environment: "happy-dom" } }
+      {
+        extends: true,
+        test: {
+          name: "page",
+          include: ["src/**/*.page.test.ts"],
+          environment: "happy-dom",
+          setupFiles: ["src/test/websocket.ts"]
+        }
+      }
     ],
     coverage: {
       enabled: true,

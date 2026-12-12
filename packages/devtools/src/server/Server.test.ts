@@ -1,29 +1,15 @@
 import { describe, expect, it } from "@effect/vitest"
-import { Context, Effect, Layer, Schedule, Schema, Stream } from "effect"
-import { FetchHttpClient, HttpClient, HttpClientRequest, HttpServer } from "effect/http"
-import { fileURLToPath } from "node:url"
-import { Connection } from "../client/Connection.ts"
+import { Effect, Schema, Stream } from "effect"
+import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http"
 import * as Control from "../control/Control.ts"
 import { AppName, PageId, Seq, SessionId } from "../kernel/Ids.ts"
 import { wires } from "../test/fixtures.ts"
+import { connected, running, until } from "../test/servers.ts"
 import * as Reporter from "./Reporter.ts"
-import * as Server from "./Server.ts"
-
-const panelRoot = fileURLToPath(new URL("../panel", import.meta.url))
 
 const ToolReply = Schema.Struct({
   result: Schema.Struct({ content: Schema.NonEmptyArray(Schema.Struct({ text: Schema.String })) })
 })
-
-const running = Effect.gen(function* () {
-  const context = yield* Layer.build(Server.layer({ port: 0, panelRoot }))
-
-  return yield* HttpServer.addressFormattedWith(Effect.succeed).pipe(Effect.provideContext(context))
-})
-
-const connected = (url: string) => Effect.map(Layer.build(Connection.layer(url)), Context.get(Connection))
-
-const until = <A>(done: (value: A) => boolean) => ({ until: done, schedule: Schedule.spaced("20 millis") })
 
 const post = ({ url, body, session }: { readonly url: string; readonly body: object; readonly session?: string }) => {
   const request = HttpClientRequest.post(`${url}/mcp`, {

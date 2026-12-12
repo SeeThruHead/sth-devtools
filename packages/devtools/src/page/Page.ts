@@ -18,6 +18,8 @@ const flushEvery = "250 millis"
 
 const reconnectEvery = "1 second"
 
+const reportWithin = "5 seconds"
+
 const newPageId = Effect.gen(function* () {
   const now = yield* Clock.currentTimeMillis
   const salt = yield* Random.nextIntBetween(0, 2 ** 31)
@@ -37,10 +39,13 @@ export const layer = (options: Options) =>
       const memory = MessageLog.makeMemory({ size: options.history ?? 2000 })
 
       const report = (frames: ReadonlyArray<MessageLog.WireEntry>, spans: ReadonlyArray<Span>) =>
-        connection.report({ page, app, frames, spans }).pipe(
-          quietly,
-          Effect.catchCause((cause) => Effect.logDebug("sth-devtools: could not report", cause))
-        )
+        connection
+          .report({ page, app, frames, spans })
+          .pipe(
+            Effect.timeout(reportWithin),
+            quietly,
+            Effect.ignoreCause({ log: "Debug", message: "sth-devtools: could not report" })
+          )
 
       const encoded = yield* MessageLog.makeEncoded((frames) => report(frames, recorder.drain()))
 
@@ -62,7 +67,7 @@ export const layer = (options: Options) =>
       )
 
       yield* listen.pipe(
-        Effect.catchCause((cause) => Effect.logDebug("sth-devtools: control channel dropped", cause)),
+        Effect.ignoreCause({ log: "Debug", message: "sth-devtools: control channel dropped" }),
         Effect.repeat(Schedule.spaced(reconnectEvery)),
         Effect.forkScoped
       )
